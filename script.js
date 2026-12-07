@@ -7,75 +7,59 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 
 
+// The property in media.geojson that holds the link to the audio file.
+// // Change this to match your data.
+// const MEDIA_PROPERTY = 'media';
+
+// The one popup that is currently open (null if none)
+let activePopup = null;
+
 function generatePopupContent(leaves){
+    console.log("generatePopupContent function triggered", leaves)
     const container = document.createElement('div');
     
     container.className = "popup-div";
 
-    if (leaves.length === 1){
-        const p = document.createElement('p');
-        p.textContent = leaves[0].properties.name;
-        container.appendChild(p);
-    } else {
-        leaves.forEach((leaf) => {
-        const p = document.createElement('p');
-        // swap in whichever property you want to display
-        p.textContent = leaf.properties.name ?? JSON.stringify(leaf.properties);
-        container.appendChild(p);
+    leaves.forEach((leaf) => {
+    const button = document.createElement('button');
+    // swap in whichever property you want to display
+    button.textContent = leaf.properties.name ?? JSON.stringify(leaf.properties);
+    //add event listener to each button
+    button.addEventListener('click', () => generateMediaPlayer(leaf));
+    container.appendChild(button);
     });
-    }
 
-    // console.log(container.children);
+
+    console.log("poppup children content", container.children);
     return container;
 }
 
-function generatePopup(container, leaves){
-    const [lng0, lat0] = leaves[0].geometry.coordinates; //coordinates of the first data point
-    new maplibregl.Popup()
-                    .setLngLat([lng0, lat0])
-                    .setDOMContent(container)
-                    .addTo(map);
+function openPopup(leaves, lngLat) {
+    if (activePopup) activePopup.remove();
+
+    activePopup = new maplibregl.Popup()
+        .setLngLat(lngLat)
+        .setDOMContent(generatePopupContent(leaves))
+        .addTo(map);
 }
 
-// for (let i=0; i<selected.childElementCount; i++){console.log(selected.children[i].innerHTML)} 
-
-function generateMediaPlayer(container){
-    const mediaPlayerDiv = document.querySelector("#media-player");
-    const mediaPlayer = document.querySelector("#media-player>audio");
-
-    // Check if the container is in the dom
-
-    if (container){
-            console.log(container);
-            for (let i=0; i<container.childElementCount; i++){
-                console.log(container.children[i]);
-            }
-    } else {
-        alert("select a point to play!")
+function generateMediaPlayer(leaf){
+    console.log("generateMediaPlayer function triggered")
+    const audioPlayerDiv = document.querySelector("#audio-player");
+    console.log(audioPlayerDiv)
+    const audioPlayer = document.querySelector
+    ("#audio-player>audio");
+    const url = leaf.properties.filename.replace("./", "./bia_audio/");;
+    
+    console.log(url)
+    if (!url) {
+        console.warn('No media link on this point:', leaf.properties);
+        return;
     }
 
-
-}
-
-//why wont the popup variable get redeclared? Or more like, why isnt its value changing on click?
-
-function initializeMediaInteraction(leaves){
-    let popup = document.querySelector(".popup-div");
-    // if there is not a popup, generate popup
-    if(!popup){
-        let content = generatePopupContent(leaves);
-        popup = generatePopup(content, leaves);
-        console.log("no popup")
-        console.log(popup)
-    } else if (popup) {
-    // if there is a popup, return
-        console.log("Popup is already rendered!");
-
-    }
-    console.log(popup)
-    // if a child in the popup is selected, render media player
-
-    // If another child is selected, and media player already up, switch source in media player
+    audioPlayer.src = url;
+    audioPlayerDiv.style.visibility = 'visible';
+    audioPlayer.play().catch((err) => console.warn('Playback failed:', err));
 }
 
 
@@ -209,7 +193,7 @@ map.on('load', () => {
 
             //If all of the coordinates for each point in the leaf are the same, create a popup to display data
             if (allSame) {
-                initializeMediaInteraction(leaves);
+                openPopup(leaves, [lng0, lat0]);
             } else { //otherwise zoom to feature
                 // Points differ, so zoom until the cluster splits
                 const zoom = await source.getClusterExpansionZoom(clusterId);
@@ -234,12 +218,6 @@ map.on('load', () => {
         const coordinates = e.features[0].geometry.coordinates.slice();
         const prop = e.features[0].properties;
 
-        // console.log(prop)
-        // console.log(e)
-        // console.log(e.features)
-        // console.log(e.features.length)
-        console.log(e.features[0])
-                // console.log(e.features.length)
 
 
 
@@ -250,18 +228,10 @@ map.on('load', () => {
             coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
         }
 
-        new maplibregl.Popup()
-            .setLngLat(coordinates)
-            .setDOMContent(
-                generatePopupContent(e.features)
-            )
-            .addTo(map);
+        openPopup(e.features, coordinates);
     });
 
-    // map.on("click", "clusters", () => {
-    //     const popupIsUp = document.querySelector("div.maplibregl-popup-content").children[0].children;
-    //     // console.log(popupIsUp);
-    // });
+ 
 
     map.on('mouseenter', 'clusters', () => {
         map.getCanvas().style.cursor = 'pointer';
