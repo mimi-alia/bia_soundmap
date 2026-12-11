@@ -44,11 +44,13 @@ function openPopup(leaves, lngLat) {
 }
 
 function generateMediaPlayer(leaf){
-    console.log("generateMediaPlayer function triggered")
     const audioPlayerDiv = document.querySelector("#audio-player");
-    console.log(audioPlayerDiv)
     const audioPlayer = document.querySelector
     ("#audio-player>audio");
+    const title = document.querySelector
+    ("#audio-player>span");
+    const description = document.querySelector
+    ("#audio-player>p");
     const url = leaf.properties.filename.replace("./", "./bia_audio/");;
     
     console.log(url)
@@ -57,6 +59,8 @@ function generateMediaPlayer(leaf){
         return;
     }
 
+    title.innerHTML = leaf.properties.name;
+    description.innerHTML = leaf.properties.description;
     audioPlayer.src = url;
     audioPlayerDiv.style.visibility = 'visible';
     audioPlayer.play().catch((err) => console.warn('Playback failed:', err));
