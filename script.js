@@ -18,7 +18,7 @@ function generatePopupContent(leaves){
     console.log("generatePopupContent function triggered", leaves)
     const container = document.createElement('div');
     
-    container.className = "popup-div";
+    container.id = "popup-div";
 
     leaves.forEach((leaf) => {
     const button = document.createElement('button');
@@ -51,7 +51,10 @@ function generateMediaPlayer(leaf){
     ("#audio-player>span");
     const description = document.querySelector
     ("#audio-player>p");
-    const url = leaf.properties.filename.replace("./", "./bia_audio/");;
+    const external_link = document.querySelector
+    ("#audio-player>a")
+
+    const url = leaf.properties.filename.replace("./", "./bia_audio/");
     
     console.log(url)
     if (!url) {
@@ -61,6 +64,7 @@ function generateMediaPlayer(leaf){
 
     title.innerHTML = leaf.properties.name;
     description.innerHTML = leaf.properties.description;
+    external_link.innerHTML = leaf.properties.external_link;
     audioPlayer.src = url;
     audioPlayerDiv.style.visibility = 'visible';
     audioPlayer.play().catch((err) => console.warn('Playback failed:', err));
