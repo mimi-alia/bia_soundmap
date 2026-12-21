@@ -54,6 +54,7 @@ function generateMediaPlayer(leaf){
     const external_link = document.querySelector
     ("#audio-player>a")
 
+    // replace relative link path to include folder , eventually should probably correct this with a script by directly modifying the json file
     const url = leaf.properties.filename.replace("./", "./bia_audio/");
     
     console.log(url)
